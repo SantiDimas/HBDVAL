@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Feliz cumple</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: fixed;
+        }
+
+        .interface {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: none;
+        }
+
+        iframe {
+            border: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        #nextButton {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 35px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: none;
+        }
+
+        #nextButton.restart {
+            background: linear-gradient(135deg, #4ecdc4, #45b7af);
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        #nextButton:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+        }
+
+        #modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            animation: fadeIn 0.5s forwards;
+        }
+
+        #modal button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #4ecdc4, #45b7af);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        #modal button:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div id="interface1" class="interface">
+        <iframe src="Vela/index.html"></iframe>
+    </div>
+
+    <div id="interface2" class="interface">
+        <iframe src="Rockets/index.html"></iframe>
+    </div>
+
+    <div id="interface3" class="interface">
+        <iframe src="Final/index.html"></iframe>
+    </div>
+
+    <button id="nextButton">Siguiente →</button>
+
+    <div id="modal">
+        <p id="modalMessage"></p>
+        <button onclick="closeModal()">Cerrar</button>
+    </div>
+
+    <script>
+        let currentInterface = 1;
+        const totalInterfaces = 3;
+        const modalMessages = [
+            "Sopla las velas y presiona siguiente",
+            "Wooooah, ya es tu pumple",
+            "Quería darte un regalo aunque no te pueda ver. TQM... Con cariño: Santi"
+        ];
+
+        // Configuración inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            adjustSize();
+            showInterface(1);
+            document.getElementById('modal').style.display = 'block';
+            document.getElementById('modalMessage').textContent = modalMessages[0];
+        });
+
+        // Comunicación con iframes
+        window.addEventListener('message', (e) => {
+            if (e.data === 'interactionCompleted') {
+                handleInteractionComplete();
+            }
+        });
+
+        function handleInteractionComplete() {
+            const btn = document.getElementById('nextButton');
+            if (currentInterface === 1) {
+                showModal();
+            }
+            // Mostrar siempre el botón en interfaces 2 y 3
+            if (currentInterface >= 2) {
+                btn.style.display = 'block';
+            }
+        }
+
+        function showInterface(index) {
+            currentInterface = index;
+            const btn = document.getElementById('nextButton');
+            
+            // Configurar botón según la interfaz
+            if (index === 1) {
+                btn.style.display = 'none';
+                btn.textContent = 'Siguiente →';
+                btn.classList.remove('restart');
+            } else if (index === 2) {
+                btn.style.display = 'block';
+                btn.textContent = 'Siguiente →';
+                btn.classList.remove('restart');
+            } else {
+                btn.style.display = 'block';
+                btn.textContent = 'Espero que te haya gustado:)';
+                btn.classList.add('restart');
+            }
+
+            // Ocultar todas las interfaces
+            document.querySelectorAll('.interface').forEach(interface => {
+                interface.style.display = 'none';
+            });
+
+            // Mostrar interfaz actual
+            const current = document.getElementById(`interface${index}`);
+            current.style.display = 'block';
+
+            // Actualizar mensaje del modal
+            document.getElementById('modalMessage').textContent = modalMessages[index - 1];
+
+            // Forzar recarga de la primera interfaz al reiniciar
+            if (index === 1) {
+                const iframe = current.querySelector('iframe');
+                iframe.src = iframe.src + '?t=' + Date.now();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            if (currentInterface === 1) {
+                document.getElementById('nextButton').style.display = 'block';
+            }
+        }
+
+        // Navegación entre interfaces
+        document.getElementById('nextButton').addEventListener('click', () => {
+            if (currentInterface < totalInterfaces) {
+                currentInterface++;
+                showInterface(currentInterface);
+            } else {
+                showInterface(1);
+            }
+        });
+
+        // Ajuste responsivo
+        function adjustSize() {
+            document.querySelectorAll('iframe').forEach(iframe => {
+                iframe.style.width = window.innerWidth + 'px';
+                iframe.style.height = window.innerHeight + 'px';
+            });
+        }
+
+        window.addEventListener('resize', adjustSize);
+    </script>
+</body>
+</html>
